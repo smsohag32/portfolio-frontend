@@ -7,6 +7,7 @@ import { getPost, getPosts } from "@/lib/api";
 import { renderMarkdown } from "@/lib/blog/markdown";
 import { formatDate, postDate, type BlogPost } from "@/lib/blog/types";
 import { SITE_URL, site } from "@/lib/site";
+import { breadcrumbSchema } from "@/lib/seo";
 import BlogCover from "@/components/blog/BlogCover";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import TableOfContents from "@/components/blog/TableOfContents";
@@ -91,15 +92,33 @@ export default async function BlogPostPage({ params }: Props) {
 
    const jsonLd = {
       "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: post.title,
-      description: post.excerpt,
-      datePublished: iso,
-      dateModified: post.updatedAt,
-      author: { "@type": "Person", name: post.author || site.name, url: SITE_URL },
-      image: ogImage(post).startsWith("http") ? ogImage(post) : `${SITE_URL}${ogImage(post)}`,
-      mainEntityOfPage: url,
-      keywords: post.tags.join(", "),
+      "@graph": [
+         {
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.excerpt,
+            datePublished: iso,
+            dateModified: post.updatedAt,
+            inLanguage: "en-US",
+            articleSection: post.category,
+            timeRequired: `PT${post.readingTime || 3}M`,
+            author: { "@id": `${SITE_URL}/#person` },
+            publisher: { "@id": `${SITE_URL}/#person` },
+            image: ogImage(post).startsWith("http")
+               ? ogImage(post)
+               : `${SITE_URL}${ogImage(post)}`,
+            mainEntityOfPage: {
+               "@type": "WebPage",
+               "@id": url,
+            },
+            keywords: post.tags.join(", "),
+         },
+         breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blogs" },
+            { name: post.title, path: `/blogs/${post.slug}` },
+         ]),
+      ],
    };
 
    return (

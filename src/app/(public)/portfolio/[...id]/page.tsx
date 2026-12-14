@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Code2, Globe, Layers, Server } from "lucide-react";
 import { getProject } from "@/lib/api";
 import { blurDataURL } from "@/lib/images";
+import { SITE_URL } from "@/lib/site";
+import { breadcrumbSchema, ogUrl } from "@/lib/seo";
 import ProjectGallery from "@/views/Portfolio/ProjectGallery";
 import { cleanDescription, projectKind } from "@/views/Home/ProjectCard";
 
@@ -15,14 +17,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
    const project = await getProject(id[0]);
    if (!project) return { title: "Project not found" };
    const description = cleanDescription(project) || `${project.name}: ${projectKind(project)}`;
+   const ogImage = project.image?.[0] || ogUrl(project.name, projectKind(project));
+   const canonical = `/portfolio/${project._id}`;
    return {
       title: project.name,
       description: description.slice(0, 160),
-      alternates: { canonical: `/portfolio/${project._id}` },
+      keywords: [project.name, project.category, project.type, ...(project.technologies ?? [])].filter(Boolean),
+      alternates: { canonical },
       openGraph: {
-         title: project.name,
+         type: "website",
+         url: canonical,
+         title: `${project.name} · Sohag Sheik`,
          description: description.slice(0, 200),
-         images: project.image?.[0] ? [{ url: project.image[0] }] : undefined,
+         images: [{ url: ogImage, width: 1200, height: 630, alt: project.name }],
+      },
+      twitter: {
+         card: "summary_large_image",
+         title: `${project.name} · Sohag Sheik`,
+         description: description.slice(0, 200),
+         images: [ogImage],
       },
    };
 }
@@ -61,8 +74,39 @@ export default async function ProjectDetailsPage({ params }: Props) {
          : []),
    ].filter((s, i, arr) => s.value && arr.findIndex((o) => o.value === s.value) === i);
 
+   const jsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+         {
+            "@type": "SoftwareApplication",
+            name: project.name,
+            description,
+            url: `${SITE_URL}/portfolio/${project._id}`,
+            applicationCategory: project.category || "WebApplication",
+            operatingSystem: "Web",
+            image: images[0]
+               ? images[0].startsWith("http")
+                  ? images[0]
+                  : `${SITE_URL}${images[0]}`
+               : undefined,
+            sameAs: [live, project.link?.client, project.link?.server].filter(Boolean),
+            keywords: (project.technologies ?? []).join(", "),
+            author: { "@id": `${SITE_URL}/#person` },
+         },
+         breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Portfolio", path: "/portfolio" },
+            { name: project.name, path: `/portfolio/${project._id}` },
+         ]),
+      ],
+   };
+
    return (
       <article className="pb-24 pt-[calc(var(--header-h)+48px)] lg:pb-32">
+         <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+         />
          <div className="main-container">
             {/* Split Editorial Header */}
             <header className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">

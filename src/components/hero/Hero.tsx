@@ -118,7 +118,7 @@ export default function Hero() {
                            key={s.label}
                            href={s.href}
                            target={s.href.startsWith("http") ? "_blank" : undefined}
-                           rel="noopener noreferrer"
+                           rel={s.href.startsWith("http") ? "me noopener noreferrer" : undefined}
                            className="font-mono text-[12px] text-fg-muted underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-fg hover:decoration-signal">
                            {s.label}
                         </a>

@@ -10,10 +10,10 @@ const elsewhere = [
 ];
 
 const expertise = [
+   "Frontend system design",
    "Enterprise applications",
    "Fintech solutions",
-   "Real-time dashboards",
-   "Design systems",
+   "UI/UX & design systems",
    "REST & WebSocket APIs",
 ];
 
@@ -27,8 +27,8 @@ export default function Footer() {
                <div className="col-span-2 lg:col-span-5">
                   <Logo />
                   <p className="mt-5 max-w-sm text-[15px] leading-[1.65] text-fg-muted">
-                     Full stack engineer building calm, fast interfaces for complex financial
-                     products.
+                     Sohag Sheik — Full Stack Software Engineer building scalable web applications,
+                     UI/UX systems, and enterprise fintech platforms.
                   </p>
                   <a
                      href={`mailto:${site.email}`}
@@ -71,7 +71,7 @@ export default function Footer() {
                         <a
                            href={item.href}
                            target="_blank"
-                           rel="noopener noreferrer"
+                           rel="me noopener noreferrer"
                            className="text-fg-muted transition-colors hover:text-fg">
                            {item.label}
                            <span
@@ -89,11 +89,23 @@ export default function Footer() {
                <p className="meta">
                   © {year} {site.fullName} · {site.location}
                </p>
-               <a
-                  href="#"
-                  className="meta transition-colors hover:text-fg">
-                  Back to top ↑
-               </a>
+               <div className="flex items-center gap-5">
+                  <a
+                     href="/rss.xml"
+                     className="meta transition-colors hover:text-fg">
+                     RSS
+                  </a>
+                  <a
+                     href="/llms.txt"
+                     className="meta transition-colors hover:text-fg">
+                     llms.txt
+                  </a>
+                  <a
+                     href="#"
+                     className="meta transition-colors hover:text-fg">
+                     Back to top ↑
+                  </a>
+               </div>
             </div>
          </div>
       </footer>

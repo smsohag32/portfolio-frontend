@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { IMAGE_HOSTS } from "./src/lib/image-hosts";
 
 const nextConfig: NextConfig = {
+   poweredByHeader: false,
    // Lets a production build run alongside `next dev` (e.g. NEXT_DIST_DIR=.next-build).
    distDir: process.env.NEXT_DIST_DIR || ".next",
    images: {

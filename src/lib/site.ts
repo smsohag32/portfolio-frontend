@@ -2,7 +2,7 @@ export const SITE_URL = "https://sohagsheik.com";
 
 export const site = {
    name: "Sohag Sheik",
-   fullName: "Mohammad Sohag Sheik",
+   fullName: "Sohag Sheik",
    role: "Full Stack Engineer",
    location: "Dhaka, Bangladesh",
    timezone: "GMT+6",
