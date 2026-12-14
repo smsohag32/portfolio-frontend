@@ -14,7 +14,7 @@ export default async function Portfolio() {
                badge="Portfolio"
                title="Featured"
                highlight="Projects"
-               description="Enterprise dashboards, e-commerce platforms, paperless meeting suites and developer tools, each with notes on how it was built."
+               description="A curated showcase of shipped software — from local-first AI suites and browser extensions to enterprise management platforms and full-stack web applications, engineered for performance, system design, and refined UI/UX."
             />
             <PortfolioExplorer projects={projects} />
          </div>

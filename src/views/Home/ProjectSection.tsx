@@ -22,7 +22,7 @@ export default function ProjectSection({
                badge="Selected work"
                title="Featured"
                highlight="Projects"
-               description="Enterprise dashboards, e-commerce platforms and developer tools, built end to end."
+               description="Selected full-stack applications, local-first AI tools, and enterprise platforms — designed and engineered end to end for speed, scalability, and clarity."
                action={
                   <Link
                      href="/portfolio"
