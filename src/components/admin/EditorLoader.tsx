@@ -37,7 +37,7 @@ export function EditPostEditor({ id }: { id: string }) {
                action={
                   isAuthError(error) ? (
                      <Link
-                        href={`/authentication?next=/admin/blogs/${id}`}
+                        href={`/sohag/login?next=/admin/blogs/${id}`}
                         className="btn-primary">
                         Sign in
                      </Link>

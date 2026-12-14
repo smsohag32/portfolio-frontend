@@ -20,18 +20,13 @@ export function middleware(req: NextRequest) {
    const user = readUser(req);
    const isAdmin = user?.role === "admin";
 
-   if (pathname.startsWith("/admin")) {
-      if (isAdmin) return NextResponse.next();
-      const login = new URL("/authentication", req.url);
-      login.searchParams.set("next", `${pathname}${search}`);
-      return NextResponse.redirect(login);
-   }
+   if (isAdmin) return NextResponse.next();
 
-   // Legacy dashboard behaviour: bounce to home.
-   if (!isAdmin) return NextResponse.redirect(new URL("/", req.url));
-   return NextResponse.next();
+   const login = new URL("/sohag/login", req.url);
+   login.searchParams.set("next", `${pathname}${search}`);
+   return NextResponse.redirect(login);
 }
 
 export const config = {
-   matcher: ["/dashboard/:path*", "/admin/:path*"],
+   matcher: ["/admin/:path*"],
 };

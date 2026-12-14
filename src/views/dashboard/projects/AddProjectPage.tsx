@@ -5,22 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
 import { useCreateProjectMutation } from "@/redux-store/features/project-api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import {
    ArrowLeft,
    Loader2,
    Plus,
-   X,
    UploadCloud,
-   Sparkles,
-   Globe,
-   Github,
-   FolderPlus,
-   Layers,
-   CheckCircle,
+   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import Image from "next/image";
@@ -40,12 +30,12 @@ type ProjectFormData = {
 };
 
 const categoryPresets = [
+   "Web Application",
    "Full Stack",
-   "Frontend",
-   "Backend",
+   "Fintech",
    "Chrome Extension",
-   "Mobile App",
    "Open Source",
+   "Developer Tool",
 ];
 
 export const AddProjectPage = () => {
@@ -58,12 +48,12 @@ export const AddProjectPage = () => {
    const { register, handleSubmit, control, setValue, watch } = useForm<ProjectFormData>({
       defaultValues: {
          name: "",
-         category: "",
-         type: "Web Application",
+         category: "Web Application",
+         type: "Full-Stack Web Application",
          description: "",
          features: [
             { title: "Core Architecture", details: "" },
-            { title: "Authentication", details: "" },
+            { title: "User Experience", details: "" },
          ],
          link: { server: "", client: "", live: "" },
       },
@@ -79,11 +69,11 @@ export const AddProjectPage = () => {
    });
 
    const currentCategory = watch("category");
+   const descriptionValue = watch("description") || "";
 
    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (e.target.files) {
-         const files = Array.from(e.target.files);
-         setSelectedImages((prev) => [...prev, ...files]);
+         setSelectedImages((prev) => [...prev, ...Array.from(e.target.files!)]);
       }
    };
 
@@ -93,117 +83,106 @@ export const AddProjectPage = () => {
 
    const onSubmit: SubmitHandler<ProjectFormData> = async (data) => {
       if (technologies.length === 0) {
-         toast.error("Please add at least one technology stack.");
+         toast.error("Please add at least one technology.");
          return;
       }
       if (selectedImages.length === 0) {
-         toast.error("Please upload at least one project image/thumbnail.");
+         toast.error("Please upload at least one project thumbnail/image.");
          return;
       }
 
       try {
          const formData = new FormData();
-         const projectData = {
-            ...data,
-            technologies,
-         };
-
-         formData.append("content", JSON.stringify(projectData));
-         selectedImages.forEach((image) => {
-            formData.append("images", image);
-         });
+         formData.append("content", JSON.stringify({ ...data, technologies }));
+         selectedImages.forEach((image) => formData.append("images", image));
 
          await createProject(formData).unwrap();
-         toast.success("Project created successfully and placed in 1st position!");
-         router.push("/dashboard/sohag/projects");
+         toast.success("Project published at #1 position.");
+         router.push("/admin/projects");
       } catch (err: unknown) {
          const error = err as { data?: { message?: string } };
-         toast.error(error?.data?.message || "Failed to create project. Please try again.");
+         toast.error(error?.data?.message || "Failed to create project.");
       }
    };
 
    return (
-      <div className="container mx-auto max-w-5xl p-4 sm:p-6 lg:p-8">
-         {/* Navigation & Header */}
-         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="space-y-8">
+         {/* Header */}
+         <div className="flex flex-col gap-4 border-b border-hairline pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
-               <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
-                  <Link
-                     href="/dashboard/sohag"
-                     className="hover:text-blue-600 transition-colors">
-                     Dashboard
-                  </Link>
-                  <span>/</span>
-                  <Link
-                     href="/dashboard/sohag/projects"
-                     className="hover:text-blue-600 transition-colors">
-                     Projects
-                  </Link>
-                  <span>/</span>
-                  <span className="text-slate-900 dark:text-slate-200 font-medium">Add New</span>
-               </div>
-               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-                  <FolderPlus className="h-7 w-7 text-blue-600 dark:text-blue-400" />
-                  Add New Project
+               <Link
+                  href="/admin/projects"
+                  className="meta inline-flex items-center gap-1.5 transition-colors hover:text-fg">
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to projects
+               </Link>
+               <h1 className="mt-3 text-[1.75rem] font-semibold tracking-[-0.03em] text-fg sm:text-[2rem]">
+                  Add new project
                </h1>
-               <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  New projects will automatically be placed in the 1st position serial order.
+               <p className="mt-1 text-[14px] text-fg-muted">
+                  New projects are automatically featured at serial #01 on your portfolio.
                </p>
             </div>
-
-            <Link href="/dashboard/sohag/projects">
-               <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2">
-                  <ArrowLeft className="h-4 w-4" /> Back to Project List
-               </Button>
-            </Link>
          </div>
 
-         {/* Form */}
+         {/* 2-Column Studio Form */}
          <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-8">
-            {/* Card 1: Basic Information */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-               <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-blue-500" /> Basic Details
-               </h2>
+            className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            {/* Left 8 cols: Details, Features, Links, Stack */}
+            <div className="space-y-6 lg:col-span-8">
+               {/* Basics */}
+               <section className="panel space-y-5 p-6">
+                  <h2 className="kicker">Project details</h2>
 
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="space-y-2 md:col-span-2">
-                     <Label htmlFor="name">
-                        Project Name <span className="text-red-500">*</span>
-                     </Label>
-                     <Input
-                        id="name"
-                        placeholder="e.g., Equinox Workspace, Modern CRM"
-                        {...register("name", { required: true })}
-                        className="text-base"
-                     />
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                     <div>
+                        <label htmlFor="name" className="mb-1.5 block text-[13px] font-medium text-fg">
+                           Project name *
+                        </label>
+                        <input
+                           id="name"
+                           required
+                           placeholder="e.g. PaperFlow AI"
+                           className="field h-10 text-[14px]"
+                           {...register("name", { required: true })}
+                        />
+                     </div>
+                     <div>
+                        <label htmlFor="type" className="mb-1.5 block text-[13px] font-medium text-fg">
+                           Type / Subtitle *
+                        </label>
+                        <input
+                           id="type"
+                           required
+                           placeholder="e.g. AI & Document Productivity Suite"
+                           className="field h-10 text-[14px]"
+                           {...register("type", { required: true })}
+                        />
+                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                     <Label htmlFor="category">
-                        Category <span className="text-red-500">*</span>
-                     </Label>
-                     <Input
+                  <div>
+                     <label htmlFor="category" className="mb-1.5 block text-[13px] font-medium text-fg">
+                        Category *
+                     </label>
+                     <input
                         id="category"
-                        placeholder="e.g. Full Stack, Web App"
+                        required
+                        placeholder="e.g. Web Application"
+                        className="field h-10 text-[14px]"
                         {...register("category", { required: true })}
                      />
-                     {/* Category Quick Presets */}
-                     <div className="flex flex-wrap gap-1.5 pt-1.5">
+                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {categoryPresets.map((preset) => (
                            <button
                               key={preset}
                               type="button"
                               onClick={() => setValue("category", preset)}
-                              className={`text-[11px] px-2.5 py-1 rounded-full border transition-all ${
+                              className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
                                  currentCategory === preset
-                                    ? "bg-blue-600 text-white border-blue-600"
-                                    : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100"
+                                    ? "border-signal bg-signal-soft text-fg"
+                                    : "border-hairline bg-surface-2 text-fg-muted hover:text-fg"
                               }`}>
                               {preset}
                            </button>
@@ -211,220 +190,194 @@ export const AddProjectPage = () => {
                      </div>
                   </div>
 
-                  <div className="space-y-2">
-                     <Label htmlFor="type">
-                        Project Type <span className="text-red-500">*</span>
-                     </Label>
-                     <Input
-                        id="type"
-                        placeholder="e.g., Web Application, Browser Tool"
-                        {...register("type", { required: true })}
-                     />
-                  </div>
-
-                  <div className="space-y-2 md:col-span-2">
-                     <Label htmlFor="description">
-                        Description <span className="text-red-500">*</span>
-                     </Label>
-                     <Textarea
+                  <div>
+                     <div className="mb-1.5 flex items-center justify-between">
+                        <label htmlFor="description" className="text-[13px] font-medium text-fg">
+                           Summary *
+                        </label>
+                        <span className="meta tabular-nums">{descriptionValue.length} / 500</span>
+                     </div>
+                     <textarea
                         id="description"
+                        required
                         rows={4}
-                        placeholder="Write a clear, compelling summary of this project and what problem it solves..."
+                        maxLength={500}
+                        placeholder="Concise overview of what the product solves, architecture highlights, and impact…"
+                        className="field text-[14px]"
                         {...register("description", { required: true })}
                      />
                   </div>
-               </div>
-            </div>
+               </section>
 
-            {/* Card 2: Features */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-               <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                     <Layers className="h-4 w-4 text-blue-500" /> Key Features & Highlights
-                  </h2>
-                  <Button
-                     type="button"
-                     variant="outline"
-                     size="sm"
-                     onClick={() => appendFeature({ title: "", details: "" })}
-                     className="gap-1.5 text-xs">
-                     <Plus className="h-3.5 w-3.5" /> Add Feature
-                  </Button>
-               </div>
-
-               <div className="space-y-3">
-                  {featureFields.map((field, index) => (
-                     <div
-                        key={field.id}
-                        className="flex flex-col sm:flex-row items-start sm:items-center gap-2 p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 dark:bg-slate-950/40 dark:border-slate-800">
-                        <Input
-                           {...register(`features.${index}.title` as const, { required: true })}
-                           placeholder="Feature Title (e.g., Real-time Chat)"
-                           className="sm:w-1/3 bg-white dark:bg-slate-900"
-                        />
-                        <Input
-                           {...register(`features.${index}.details` as const, { required: true })}
-                           placeholder="Feature Details (e.g., Built with Socket.io & Redis pub/sub)"
-                           className="flex-1 bg-white dark:bg-slate-900"
-                        />
-                        <Button
-                           type="button"
-                           variant="ghost"
-                           size="icon"
-                           className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"
-                           onClick={() => removeFeature(index)}
-                           disabled={featureFields.length <= 1}>
-                           <X className="h-4 w-4" />
-                        </Button>
-                     </div>
-                  ))}
-               </div>
-            </div>
-
-            {/* Card 3: Links */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-               <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <Globe className="h-4 w-4 text-blue-500" /> Project Links & Repositories
-               </h2>
-
-               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                     <Label
-                        htmlFor="link.live"
-                        className="flex items-center gap-1.5">
-                        <Globe className="h-3.5 w-3.5 text-slate-400" /> Live Demo URL
-                     </Label>
-                     <Input
-                        id="link.live"
-                        placeholder="https://example.com"
-                        {...register("link.live")}
-                     />
+               {/* Key Capabilities */}
+               <section className="panel space-y-4 p-6">
+                  <div className="flex items-center justify-between gap-2">
+                     <h2 className="kicker">Key capabilities</h2>
+                     <button
+                        type="button"
+                        onClick={() => appendFeature({ title: "", details: "" })}
+                        className="btn-secondary h-8 px-3 text-[12px]">
+                        <Plus className="h-3.5 w-3.5" />
+                        Add item
+                     </button>
                   </div>
-                  <div className="space-y-2">
-                     <Label
-                        htmlFor="link.client"
-                        className="flex items-center gap-1.5">
-                        <Github className="h-3.5 w-3.5 text-slate-400" /> Client Repository
-                     </Label>
-                     <Input
-                        id="link.client"
-                        placeholder="https://github.com/..."
-                        {...register("link.client")}
-                     />
-                  </div>
-                  <div className="space-y-2">
-                     <Label
-                        htmlFor="link.server"
-                        className="flex items-center gap-1.5">
-                        <Github className="h-3.5 w-3.5 text-slate-400" /> Server Repository
-                     </Label>
-                     <Input
-                        id="link.server"
-                        placeholder="https://github.com/..."
-                        {...register("link.server")}
-                     />
-                  </div>
-               </div>
-            </div>
 
-            {/* Card 4: Technologies */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-               <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-blue-500" /> Technologies & Tech Stack
-               </h2>
-               <p className="text-xs text-slate-500 mb-4">
-                  Click technologies to select or type a custom tag below.
-               </p>
-
-               <TechnologyInput
-                  technologies={technologies}
-                  setTechnologies={setTechnologies}
-               />
-            </div>
-
-            {/* Card 5: Images & Thumbnails */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-               <h2 className="text-base font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
-                  <UploadCloud className="h-4 w-4 text-blue-500" /> Project Images & Screenshots
-               </h2>
-               <p className="text-xs text-slate-500 mb-4">
-                  The first image will be used as the primary thumbnail across the portfolio.
-               </p>
-
-               {/* Dropzone */}
-               <div
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-400 rounded-2xl p-8 text-center cursor-pointer transition-all hover:bg-blue-50/30 dark:hover:bg-blue-950/20">
-                  <UploadCloud className="mx-auto h-10 w-10 text-slate-400 mb-2" />
-                  <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                     Click to upload screenshots or project images
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1">PNG, JPG, WEBP up to 5 images</p>
-               </div>
-
-               <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  ref={fileInputRef}
-                  className="hidden"
-                  onChange={handleImageChange}
-               />
-
-               {/* Selected Previews */}
-               {selectedImages.length > 0 && (
-                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                     {selectedImages.map((file, idx) => (
+                  <div className="space-y-3">
+                     {featureFields.map((field, index) => (
                         <div
-                           key={idx}
-                           className="relative h-28 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800 group">
-                           <Image
-                              src={URL.createObjectURL(file)}
-                              alt={`Selected ${idx}`}
-                              fill
-                              className="object-cover"
+                           key={field.id}
+                           className="grid grid-cols-1 gap-2.5 rounded-lg border border-hairline bg-surface-2/40 p-3 sm:grid-cols-[1fr_1.6fr_auto]">
+                           <input
+                              {...register(`features.${index}.title` as const, { required: true })}
+                              placeholder="Capability title"
+                              className="field h-9 text-[13.5px]"
                            />
-                           <div className="absolute top-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">
-                              {idx === 0 ? "Cover" : `#${idx + 1}`}
-                           </div>
+                           <input
+                              {...register(`features.${index}.details` as const, { required: true })}
+                              placeholder="Concise description of what it does"
+                              className="field h-9 text-[13.5px]"
+                           />
                            <button
                               type="button"
-                              onClick={() => removeSelectedImage(idx)}
-                              className="absolute top-1 right-1 h-6 w-6 rounded-md bg-red-600/90 text-white flex items-center justify-center hover:bg-red-700">
-                              <X className="h-3.5 w-3.5" />
+                              onClick={() => removeFeature(index)}
+                              aria-label="Remove capability"
+                              className="grid h-9 w-9 place-items-center rounded-lg border border-hairline text-fg-muted transition-colors hover:border-destructive/40 hover:text-destructive">
+                              <X className="h-4 w-4" />
                            </button>
                         </div>
                      ))}
                   </div>
-               )}
+               </section>
+
+               {/* Links & Tech Stack */}
+               <section className="panel space-y-5 p-6">
+                  <h2 className="kicker">Links & stack</h2>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                     <div>
+                        <label className="mb-1.5 block text-[12.5px] font-medium text-fg-muted">
+                           Live URL
+                        </label>
+                        <input
+                           {...register("link.live")}
+                           placeholder="https://…"
+                           className="field h-9 text-[13.5px]"
+                        />
+                     </div>
+                     <div>
+                        <label className="mb-1.5 block text-[12.5px] font-medium text-fg-muted">
+                           Client / Source repo
+                        </label>
+                        <input
+                           {...register("link.client")}
+                           placeholder="https://github.com/…"
+                           className="field h-9 text-[13.5px]"
+                        />
+                     </div>
+                     <div>
+                        <label className="mb-1.5 block text-[12.5px] font-medium text-fg-muted">
+                           Server repo
+                        </label>
+                        <input
+                           {...register("link.server")}
+                           placeholder="https://github.com/…"
+                           className="field h-9 text-[13.5px]"
+                        />
+                     </div>
+                  </div>
+
+                  <div>
+                     <label className="mb-1.5 block text-[13px] font-medium text-fg">
+                        Technologies *
+                     </label>
+                     <TechnologyInput
+                        technologies={technologies}
+                        setTechnologies={setTechnologies}
+                     />
+                  </div>
+               </section>
             </div>
 
-            {/* Submission Bar */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-               <Link href="/dashboard/sohag/projects">
-                  <Button
-                     type="button"
-                     variant="outline"
-                     size="lg">
-                     Cancel
-                  </Button>
-               </Link>
-               <Button
-                  type="submit"
-                  size="lg"
-                  disabled={isCreating}
-                  className="bg-blue-600 hover:bg-blue-700 text-white min-w-[160px]">
-                  {isCreating ? (
-                     <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving Project...
-                     </>
-                  ) : (
-                     <>
-                        <Plus className="mr-2 h-4 w-4" /> Create Project
-                     </>
+            {/* Right 4 cols: Sticky Media Upload + Publish */}
+            <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-[76px]">
+               <div className="panel space-y-4 p-5">
+                  <div className="flex items-center justify-between">
+                     <h2 className="kicker">Media & mockup</h2>
+                     <span className="meta tabular-nums">{selectedImages.length} selected</span>
+                  </div>
+
+                  <div
+                     onClick={() => fileInputRef.current?.click()}
+                     className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-hairline-strong bg-surface-2/50 px-4 py-8 text-center transition-colors hover:border-fg-subtle">
+                     <UploadCloud className="h-6 w-6 text-fg-subtle" strokeWidth={1.75} />
+                     <p className="mt-2.5 text-[13.5px] font-medium text-fg">
+                        Upload screenshots
+                     </p>
+                     <p className="mt-1 text-[12px] text-fg-subtle">
+                        First image becomes the 16:9 cover thumbnail
+                     </p>
+                  </div>
+
+                  <input
+                     type="file"
+                     accept="image/*"
+                     multiple
+                     ref={fileInputRef}
+                     className="hidden"
+                     onChange={handleImageChange}
+                  />
+
+                  {selectedImages.length > 0 && (
+                     <div className="grid grid-cols-2 gap-2.5">
+                        {selectedImages.map((file, idx) => (
+                           <div
+                              key={idx}
+                              className="relative aspect-[16/10] overflow-hidden rounded-lg border border-hairline bg-surface-2">
+                              <Image
+                                 src={URL.createObjectURL(file)}
+                                 alt={`Upload ${idx + 1}`}
+                                 fill
+                                 className="object-cover"
+                              />
+                              {idx === 0 && (
+                                 <span className="absolute bottom-1 left-1 rounded bg-fg px-1.5 py-0.5 font-mono text-[9.5px] text-canvas">
+                                    Cover
+                                 </span>
+                              )}
+                              <button
+                                 type="button"
+                                 onClick={() => removeSelectedImage(idx)}
+                                 aria-label="Remove image"
+                                 className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-surface/90 text-fg hover:text-destructive">
+                                 <X className="h-3 w-3" />
+                              </button>
+                           </div>
+                        ))}
+                     </div>
                   )}
-               </Button>
-            </div>
+               </div>
+
+               <div className="panel space-y-3 p-5">
+                  <button
+                     type="submit"
+                     disabled={isCreating}
+                     className="btn-primary h-10 w-full justify-center disabled:opacity-60">
+                     {isCreating ? (
+                        <>
+                           <Loader2 className="h-4 w-4 animate-spin" />
+                           Publishing…
+                        </>
+                     ) : (
+                        "Publish project"
+                     )}
+                  </button>
+                  <Link
+                     href="/admin/projects"
+                     className="btn-secondary h-9 w-full justify-center text-[13px]">
+                     Cancel
+                  </Link>
+               </div>
+            </aside>
          </form>
       </div>
    );

@@ -18,12 +18,12 @@ export default function robots(): MetadataRoute.Robots {
          {
             userAgent: "*",
             allow: ["/", "/api/og"],
-            disallow: ["/dashboard/", "/authentication/"],
+            disallow: ["/admin/", "/sohag/login"],
          },
          ...AI_SEARCH_BOTS.map((userAgent) => ({
             userAgent,
             allow: ["/", "/llms.txt", "/rss.xml", "/api/og"],
-            disallow: ["/dashboard/", "/authentication/"],
+            disallow: ["/admin/", "/sohag/login"],
          })),
       ],
       sitemap: `${SITE_URL}/sitemap.xml`,

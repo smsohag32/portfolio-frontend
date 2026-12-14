@@ -136,7 +136,7 @@ export default function BlogTable() {
                action={
                   isAuthError(error) ? (
                      <Link
-                        href="/authentication?next=/admin/blogs"
+                        href="/sohag/login?next=/admin/blogs"
                         className="btn-primary">
                         Sign in
                      </Link>
