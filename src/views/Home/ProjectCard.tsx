@@ -14,6 +14,7 @@ export interface ProjectCardData {
    technologies: string[];
    link?: { server?: string; client?: string; live?: string };
    createdAt?: string;
+   featured?: boolean;
    blur?: string;
 }
 
@@ -64,7 +65,7 @@ export default function ProjectCard({
          )}>
          <div
             className={cn(
-               "relative aspect-[16/10] overflow-hidden rounded-xl border border-hairline bg-surface-2 transition-[border-color] duration-300 group-hover:border-hairline-strong",
+               "relative aspect-[16/9] overflow-hidden rounded-xl border border-hairline bg-surface-2 transition-[border-color] duration-300 group-hover:border-hairline-strong",
                isFeature && "lg:col-span-7"
             )}>
             {cover ? (
@@ -76,7 +77,7 @@ export default function ProjectCard({
                   placeholder={project.blur ? "blur" : "empty"}
                   blurDataURL={project.blur}
                   sizes={isFeature ? "(min-width: 1024px) 640px, 100vw" : "(min-width: 768px) 540px, 100vw"}
-                  className="object-cover object-top transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.015]"
+                  className="object-cover object-center transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.015]"
                />
             ) : (
                <ProjectPlaceholder className="h-full w-full" />

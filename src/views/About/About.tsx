@@ -72,7 +72,7 @@ export default function AboutPage() {
                      <p>
                         At Project 2morrow Software Ltd., I engineer mission-critical fintech and
                         banking applications — including real-time fraud risk monitoring, loan
-                        recovery analytics, executive MIS dashboards, and high-volume workflow
+                        recovery analytics, data-intensive reporting platforms, and high-volume workflow
                         automation tools. Beyond shipping features, I focus on frontend
                         architecture: reusable design systems, clean module boundaries, predictable
                         state and caching layers, and real-time data pipelines.

@@ -18,6 +18,7 @@ export interface Project {
    link?: { server?: string; client?: string; live?: string };
    technologies: string[];
    serial?: number;
+   featured?: boolean;
    createdAt?: string;
 }
 

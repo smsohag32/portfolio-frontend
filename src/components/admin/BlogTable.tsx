@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Pin } from "lucide-react";
 import { toast } from "sonner";
 import {
    apiErrorMessage,
@@ -202,7 +203,12 @@ export default function BlogTable() {
 
                      <div className="hidden items-center gap-2 lg:flex">
                         <StatusPill status={p.status} />
-                        {p.featured && <span className="meta text-signal">Featured</span>}
+                        {p.featured && (
+                           <span className="meta inline-flex items-center gap-1 rounded-full border border-signal/30 bg-signal-soft px-2 py-0.5 text-[11px] text-signal">
+                              <Pin className="h-3 w-3" />
+                              Pinned
+                           </span>
+                        )}
                      </div>
 
                      <time
@@ -217,8 +223,12 @@ export default function BlogTable() {
                         </RowButton>
                         <RowButton
                            onClick={() => toggleFeatured(p)}
-                           className="hidden sm:inline-flex">
-                           {p.featured ? "Unfeature" : "Feature"}
+                           className={cn(
+                              "hidden gap-1 sm:inline-flex",
+                              p.featured && "text-signal"
+                           )}>
+                           <Pin className="h-3.5 w-3.5" />
+                           {p.featured ? "Pinned" : "Pin"}
                         </RowButton>
                         {p.status === "published" && (
                            <Link

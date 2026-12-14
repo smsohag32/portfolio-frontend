@@ -65,6 +65,16 @@ const projectApi = apiSlice.injectEndpoints({
          }),
          invalidatesTags: ["project"],
       }),
+
+      // PIN / UNPIN featured project
+      toggleProjectPin: builder.mutation({
+         query: ({ id, featured }: { id: string; featured?: boolean }) => ({
+            url: `/project/${id}/pin`,
+            method: "PATCH",
+            body: typeof featured === "boolean" ? { featured } : {},
+         }),
+         invalidatesTags: ["project"],
+      }),
    }),
 });
 
@@ -76,4 +86,5 @@ export const {
    useUpdateProjectMutation,
    useDeleteProjectMutation,
    useReorderProjectsMutation,
+   useToggleProjectPinMutation,
 } = projectApi;

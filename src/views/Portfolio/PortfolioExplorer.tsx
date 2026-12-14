@@ -51,6 +51,17 @@ export default function PortfolioExplorer({ projects }: { projects: ProjectCardD
       });
    }, [projects, deferredQuery, tech]);
 
+   const isDefaultView = !tech && !deferredQuery.trim();
+   const pinnedProject = useMemo(() => {
+      if (!isDefaultView || filtered.length === 0) return null;
+      return filtered.find((p) => p.featured) ?? filtered[0];
+   }, [isDefaultView, filtered]);
+
+   const gridProjects = useMemo(() => {
+      if (!pinnedProject) return filtered;
+      return filtered.filter((p) => p._id !== pinnedProject._id);
+   }, [filtered, pinnedProject]);
+
    const reset = () => {
       setQuery("");
       setTech(null);
@@ -58,6 +69,16 @@ export default function PortfolioExplorer({ projects }: { projects: ProjectCardD
 
    return (
       <>
+         {pinnedProject && (
+            <div className="mb-14">
+               <ProjectCard
+                  project={pinnedProject}
+                  variant="feature"
+                  priority
+               />
+            </div>
+         )}
+
          <div className="mb-12 flex flex-col gap-4 border-y border-hairline py-4 lg:flex-row lg:items-center lg:justify-between">
             <div
                role="group"
@@ -135,14 +156,14 @@ export default function PortfolioExplorer({ projects }: { projects: ProjectCardD
             />
          ) : (
             <div className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2">
-               {filtered.map((project, i) => (
+               {gridProjects.map((project, i) => (
                   <div
                      key={project._id}
                      data-reveal
                      style={{ "--i": i % 2 } as React.CSSProperties}>
                      <ProjectCard
                         project={project}
-                        priority={i < 2}
+                        priority={!pinnedProject && i < 2}
                      />
                   </div>
                ))}

@@ -23,7 +23,7 @@ export const experiences: ExperienceItem[] = [
       location: "Dhaka, Bangladesh",
       img: p2m,
       highlights: [
-         "Architected and delivered enterprise fintech and banking web applications — spanning real-time fraud risk monitoring, loan recovery analytics, and executive MIS platforms — built for clarity under high-density data.",
+         "Architected and delivered enterprise fintech and banking web applications — spanning real-time fraud risk monitoring, loan recovery analytics, and data-intensive reporting platforms — built for clarity under high-density data.",
          "Designed scalable frontend architectures and reusable UI/UX design systems in React, Next.js, and TypeScript, establishing shared component libraries, strict API contracts, and consistent accessibility standards.",
          "Engineered resilient state management, real-time WebSocket data streams, and caching workflows with Redux Toolkit, RTK Query, and TanStack Query to keep high-volume batch operations and live dashboards responsive at scale.",
          "Collaborated with product designers, backend architects, and banking stakeholders on end-to-end system design — translating complex compliance workflows, OCR document pipelines, and role-based access into intuitive interfaces.",

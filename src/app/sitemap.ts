@@ -14,7 +14,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
       { url: `${SITE_URL}/experience`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
       { url: `${SITE_URL}/blogs`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-      { url: `${SITE_URL}/playground`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+      { url: `${SITE_URL}/playground/api-client`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
+      { url: `${SITE_URL}/playground/json-schema`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+      { url: `${SITE_URL}/playground/jwt`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+      { url: `${SITE_URL}/playground/regex`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+      { url: `${SITE_URL}/playground/codec`, lastModified: now, changeFrequency: "monthly", priority: 0.65 },
       { url: `${SITE_URL}/contact-me`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
    ];
 

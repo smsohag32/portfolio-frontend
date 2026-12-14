@@ -12,10 +12,14 @@ import {
    ImageIcon,
    Loader2,
    Pencil,
+   Pin,
    Trash2,
    X,
 } from "lucide-react";
-import { useDeleteProjectImageMutation } from "@/redux-store/features/project-api";
+import {
+   useDeleteProjectImageMutation,
+   useToggleProjectPinMutation,
+} from "@/redux-store/features/project-api";
 import { toast } from "sonner";
 
 interface ProjectListItemProps {
@@ -36,7 +40,18 @@ export const ProjectListItem: React.FC<ProjectListItemProps> = ({
    const dragControls = useDragControls();
    const [isExpanded, setIsExpanded] = useState(false);
    const [deleteProjectImage] = useDeleteProjectImageMutation();
+   const [toggleProjectPin, { isLoading: isPinning }] = useToggleProjectPinMutation();
    const [removingImage, setRemovingImage] = useState<string | null>(null);
+
+   const handleTogglePin = async () => {
+      try {
+         const next = !project.featured;
+         await toggleProjectPin({ id: project._id, featured: next }).unwrap();
+         toast.success(next ? `"${project.name}" pinned as featured.` : "Project unpinned.");
+      } catch {
+         toast.error("Failed to update pin status.");
+      }
+   };
 
    const handleRemoveImage = async (projectId: string, imageUrl: string) => {
       if (!window.confirm("Remove this image permanently?")) return;
@@ -98,6 +113,12 @@ export const ProjectListItem: React.FC<ProjectListItemProps> = ({
                      <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-fg">
                         {project.name}
                      </h3>
+                     {project.featured && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-signal/30 bg-signal-soft px-2 py-0.5 font-mono text-[10.5px] text-signal">
+                           <Pin className="h-2.5 w-2.5" />
+                           Pinned
+                        </span>
+                     )}
                      {project.category && (
                         <span className="rounded-md border border-hairline bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-fg-muted">
                            {project.category}
@@ -124,6 +145,24 @@ export const ProjectListItem: React.FC<ProjectListItemProps> = ({
 
             {/* Right: Actions */}
             <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+               <button
+                  type="button"
+                  disabled={isPinning}
+                  onClick={handleTogglePin}
+                  aria-label={project.featured ? "Unpin project" : "Pin as featured project"}
+                  title={project.featured ? "Unpin from top of Projects page" : "Pin to top of Projects page"}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 font-mono text-[11.5px] transition-colors disabled:opacity-50 ${
+                     project.featured
+                        ? "border-signal/40 bg-signal-soft text-signal hover:border-signal"
+                        : "border-hairline text-fg-muted hover:border-hairline-strong hover:bg-surface-2 hover:text-fg"
+                  }`}>
+                  {isPinning ? (
+                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                     <Pin className="h-3.5 w-3.5" />
+                  )}
+                  <span className="hidden md:inline">{project.featured ? "Pinned" : "Pin"}</span>
+               </button>
                {project.link?.live && (
                   <a
                      href={project.link.live}
