@@ -1,18 +1,11 @@
+import { ReduxProvider } from "@/redux-store/ReduxProvider";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-   title: "Login - Sohag Sheik",
-   description: "",
+   title: "Sign in",
+   robots: { index: false, follow: false },
 };
 
-export default function AuthLayout({
-   children,
-}: Readonly<{
-   children: React.ReactNode;
-}>) {
-   return (
-      <div>
-         <div className="min-h-[65vh]">{children}</div>
-      </div>
-   );
+export default function AuthLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+   return <ReduxProvider>{children}</ReduxProvider>;
 }

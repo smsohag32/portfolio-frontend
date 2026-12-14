@@ -1,18 +1,26 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="8" fill="url(#grad)" />
-  <path
-     d="M22 10 H 14 C 11.79 10 10 11.79 10 14 C 10 16.21 11.79 18 14 18 H 18 C 20.21 18 22 19.79 22 22 C 22 24.21 20.21 26 18 26 H 10"
-     stroke="white"
-     stroke-width="2.5"
-     stroke-linecap="round"
-     stroke-linejoin="round"
-  />
-  <circle cx="25" cy="10" r="2" fill="white" />
-  <circle cx="7" cy="26" r="2" fill="white" />
-  <defs>
-    <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2563EB" />
-      <stop offset="1" stop-color="#4F46E5" />
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <style>
+    .bg { fill: #ffffff; stroke: #d4d4d8; }
+    .mark { stroke: #111113; }
+    .dot-main { fill: #111113; }
+    .dot-signal { fill: #2557c5; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #111113; stroke: #3f3f46; }
+      .mark { stroke: #f4f4f5; }
+      .dot-main { fill: #f4f4f5; }
+      .dot-signal { fill: #6ea6f7; }
+    }
+  </style>
+  <rect class="bg" x="1" y="1" width="30" height="30" rx="8" stroke-width="1.5" />
+  <g transform="translate(4 4)">
+    <path
+      class="mark"
+      d="M16 7H10C8.34315 7 7 8.34315 7 10C7 11.6569 8.34315 13 10 13H14C15.6569 13 17 14.3431 17 16C17 17.6569 15.6569 19 14 19H8"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle class="dot-signal" cx="18" cy="7" r="1.6" />
+    <circle class="dot-main" cx="6" cy="19" r="1.5" />
+  </g>
 </svg>

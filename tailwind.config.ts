@@ -1,16 +1,43 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import type { Config } from "tailwindcss";
 
+/**
+ * Design tokens live in src/app/globals.css as CSS variables so light/dark
+ * switch without re-rendering. Tailwind only maps names onto them.
+ *
+ * Site palette:   canvas · surface · surface-2 · fg (muted, subtle) · hairline · signal
+ * shadcn palette: background · foreground · card · muted · ... (kept for the dashboard UI kit)
+ */
 const config: Config = {
    darkMode: ["class"],
    content: [
       "./src/views/**/*.{js,ts,jsx,tsx,mdx}",
       "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
       "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+      "./src/lib/**/*.{js,ts,jsx,tsx}",
    ],
    theme: {
       extend: {
          colors: {
+            canvas: "var(--canvas)",
+            surface: {
+               DEFAULT: "var(--surface)",
+               2: "var(--surface-2)",
+            },
+            fg: {
+               DEFAULT: "var(--fg)",
+               muted: "var(--fg-muted)",
+               subtle: "var(--fg-subtle)",
+            },
+            hairline: {
+               DEFAULT: "var(--hairline)",
+               strong: "var(--hairline-strong)",
+            },
+            signal: {
+               DEFAULT: "var(--signal)",
+               soft: "var(--signal-soft)",
+            },
+
             background: "hsl(var(--background))",
             foreground: "hsl(var(--foreground))",
             card: {
@@ -41,9 +68,9 @@ const config: Config = {
                DEFAULT: "hsl(var(--destructive))",
                foreground: "hsl(var(--destructive-foreground))",
             },
-            border: "hsl(var(--border))",
-            input: "hsl(var(--input))",
-            ring: "hsl(var(--ring))",
+            border: "var(--hairline)",
+            input: "var(--hairline-strong)",
+            ring: "var(--signal)",
             chart: {
                "1": "hsl(var(--chart-1))",
                "2": "hsl(var(--chart-2))",
@@ -51,6 +78,7 @@ const config: Config = {
                "4": "hsl(var(--chart-4))",
                "5": "hsl(var(--chart-5))",
             },
+            // Legacy names still referenced by the dashboard views.
             title: "#232323",
             des: "#4D4D4D",
             nOrange: "#ff7900",
@@ -78,8 +106,23 @@ const config: Config = {
             sm: "calc(var(--radius) - 4px)",
          },
          fontFamily: {
-            flecha: ["var(--font-geist-mono)", "sans-serif"],
-            outfit: ["var(--font-outfit)", "sans-serif"],
+            sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+            // Aliases kept so older class names keep resolving.
+            outfit: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+            flecha: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+         },
+         letterSpacing: {
+            display: "-0.035em",
+            heading: "-0.03em",
+            snug: "-0.02em",
+            label: "0.08em",
+         },
+         transitionTimingFunction: {
+            out: "cubic-bezier(0.22, 1, 0.36, 1)",
+         },
+         maxWidth: {
+            prose: "42rem",
          },
       },
    },

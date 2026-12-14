@@ -1,11 +1,12 @@
+import type { Metadata } from "next";
 import Experience from "@/views/Experience/Experience";
 
-const ExperiencePage = () => {
-   return (
-      <div className="pt-10 pb-16">
-         <Experience />
-      </div>
-   );
+export const metadata: Metadata = {
+   title: "Experience",
+   description: "Roles, responsibilities and impact: enterprise fintech front-end engineering and more.",
+   alternates: { canonical: "/experience" },
 };
 
-export default ExperiencePage;
+export default function ExperiencePage() {
+   return <Experience />;
+}

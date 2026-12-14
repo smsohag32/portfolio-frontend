@@ -1,328 +1,265 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ArrowUpRight, Code2, Globe, Layers, Server } from "lucide-react";
+import { getProject } from "@/lib/api";
+import { blurDataURL } from "@/lib/images";
+import ProjectGallery from "@/views/Portfolio/ProjectGallery";
+import { cleanDescription, projectKind } from "@/views/Home/ProjectCard";
 
-import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
-import {
-   ArrowLeft,
-   ArrowUpRight,
-   CheckCircle2,
-   Code2,
-   ExternalLink,
-   Github,
-   Globe,
-   ImageOff,
-   Layers,
-   Server,
-   Sparkles,
-   Tag,
-} from "lucide-react";
-import { useGetProjectByIdQuery } from "@/redux-store/features/project-api";
-import { Skeleton } from "@/components/ui/skeleton";
+export const revalidate = 300;
 
-export default function ProjectDetails() {
-   const { id } = useParams();
-   const router = useRouter();
-   const { data: projectRes, isLoading, isError } = useGetProjectByIdQuery(id);
-   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+type Props = { params: Promise<{ id: string[] }> };
 
-   if (isLoading) {
-      return <ProjectDetailsSkeleton />;
-   }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+   const { id } = await params;
+   const project = await getProject(id[0]);
+   if (!project) return { title: "Project not found" };
+   const description = cleanDescription(project) || `${project.name}: ${projectKind(project)}`;
+   return {
+      title: project.name,
+      description: description.slice(0, 160),
+      alternates: { canonical: `/portfolio/${project._id}` },
+      openGraph: {
+         title: project.name,
+         description: description.slice(0, 200),
+         images: project.image?.[0] ? [{ url: project.image[0] }] : undefined,
+      },
+   };
+}
 
-   const project = projectRes?.project;
+export default async function ProjectDetailsPage({ params }: Props) {
+   const { id } = await params;
+   const project = await getProject(id[0]);
+   if (!project) notFound();
 
-   if (isError || !project) {
-      return (
-         <div className="main-container flex min-h-[60vh] flex-col items-center justify-center py-24 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-500 dark:bg-rose-500/10">
-               <ImageOff className="h-8 w-8" />
-            </div>
-            <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
-               Project Not Found
-            </h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-               The project you are looking for does not exist or has been removed.
-            </p>
-            <button
-               onClick={() => router.push("/portfolio")}
-               className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-blue-600 dark:bg-white dark:text-slate-900 dark:hover:bg-blue-400">
-               <ArrowLeft className="h-4 w-4" /> Back to Portfolio
-            </button>
-         </div>
-      );
-   }
+   const images = (project.image ?? []).filter(Boolean);
+   const blur = await blurDataURL(images[0]);
+   const description = cleanDescription(project);
+   const year = project.createdAt ? new Date(project.createdAt).getUTCFullYear() : null;
+   const live = project.link?.live || undefined;
+   const sources = [
+      { label: "Source code", kind: "client" as const, href: project.link?.client },
+      { label: "Backend source", kind: "server" as const, href: project.link?.server },
+   ].filter((l): l is { label: string; kind: "client" | "server"; href: string } => Boolean(l.href));
 
-   const images: string[] = Array.isArray(project.image)
-      ? project.image.filter(Boolean)
-      : project.image
-      ? [project.image]
-      : [];
+   // If both client and server exist, distinguish them clearly
+   const normalizedSources = sources.map((s) => ({
+      ...s,
+      label: sources.length > 1 && s.kind === "client" ? "Frontend source" : s.label,
+   }));
 
-   const activeImage = images[selectedImageIndex] || images[0];
+   const liveHost = live ? live.replace(/^https?:\/\//, "").replace(/\/$/, "") : null;
+   const featureCount = project.features?.length ?? 0;
+   const techCount = project.technologies?.length ?? 0;
+
+   const specs = [
+      { label: "Type", value: projectKind(project) },
+      { label: "Category", value: project.category },
+      { label: "Year", value: year ? String(year) : "—" },
+      ...(featureCount > 0
+         ? [{ label: "Capabilities", value: `${String(featureCount).padStart(2, "0")} modules` }]
+         : []),
+   ].filter((s, i, arr) => s.value && arr.findIndex((o) => o.value === s.value) === i);
 
    return (
-      <section className="relative overflow-hidden bg-slate-50/50 pb-24 pt-28 dark:bg-slate-950/50">
-         {/* Background ambient lighting */}
-         <div className="pointer-events-none absolute left-1/2 top-10 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-blue-500/5 blur-[140px]" />
-
-         <div className="main-container relative">
-            {/* Back Breadcrumb */}
-            <motion.div
-               initial={{ opacity: 0, x: -20 }}
-               animate={{ opacity: 1, x: 0 }}
-               transition={{ duration: 0.4 }}>
-               <button
-                  onClick={() => router.push("/portfolio")}
-                  className="group inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400">
-                  <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                  Back to Portfolio
-               </button>
-            </motion.div>
-
-            {/* Header Banner */}
-            <motion.div
-               initial={{ opacity: 0, y: 20 }}
-               animate={{ opacity: 1, y: 0 }}
-               transition={{ duration: 0.5, delay: 0.1 }}
-               className="mt-6 border-b border-slate-200/80 pb-8 dark:border-slate-800">
-               <div className="flex flex-wrap items-center gap-2">
-                  {project.category && (
-                     <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
-                        <Tag className="h-3 w-3" />
-                        {project.category}
-                     </span>
-                  )}
-                  {project.type && (
-                     <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                        {project.type}
-                     </span>
+      <article className="pb-24 pt-[calc(var(--header-h)+48px)] lg:pb-32">
+         <div className="main-container">
+            {/* Split Editorial Header */}
+            <header className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+               <div className="lg:col-span-8">
+                  <p className="kicker">{projectKind(project)}</p>
+                  <h1 className="mt-3 text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.035em] text-fg sm:text-5xl lg:text-[3.25rem]">
+                     {project.name}
+                  </h1>
+                  {description && (
+                     <p className="mt-4 max-w-2xl text-[16px] leading-[1.7] text-fg-muted sm:text-[16.5px]">
+                        {description}
+                     </p>
                   )}
                </div>
 
-               <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
-                  {project.name}
-               </h1>
+               {(live || normalizedSources.length > 0) && (
+                  <div className="flex flex-wrap items-center gap-2.5 lg:col-span-4 lg:justify-end">
+                     {live && (
+                        <a
+                           href={live}
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           className="btn-primary group">
+                           <Globe className="h-4 w-4" strokeWidth={1.75} />
+                           Launch live
+                           <ArrowUpRight
+                              className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px"
+                              strokeWidth={1.75}
+                           />
+                        </a>
+                     )}
+                     {normalizedSources.map((l) => (
+                        <a
+                           key={l.label}
+                           href={l.href}
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           className="btn-secondary">
+                           {l.kind === "server" ? (
+                              <Server className="h-4 w-4" strokeWidth={1.75} />
+                           ) : (
+                              <Code2 className="h-4 w-4" strokeWidth={1.75} />
+                           )}
+                           {l.label}
+                        </a>
+                     ))}
+                  </div>
+               )}
+            </header>
 
-               <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-                  {project.description}
-               </p>
+            {/* Horizontal Specification Strip */}
+            {specs.length > 0 && (
+               <dl className="mt-9 grid grid-cols-2 border-y border-hairline sm:grid-cols-4">
+                  {specs.map((s) => (
+                     <div
+                        key={s.label}
+                        className="border-b border-hairline py-4 pr-4 last:border-b-0 sm:border-b-0 sm:border-r sm:px-5 sm:first:pl-0 sm:last:border-r-0">
+                        <dt className="meta">{s.label}</dt>
+                        <dd className="mt-1 text-[14.5px] font-medium tracking-[-0.01em] text-fg">
+                           {s.value}
+                        </dd>
+                     </div>
+                  ))}
+               </dl>
+            )}
 
-               {/* Quick Action Links Bar */}
-               <div className="mt-6 flex flex-wrap items-center gap-3 pt-2">
-                  {project.link?.live && (
-                     <a
-                        href={project.link.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-blue-600/35">
-                        <Globe className="h-4 w-4" />
-                        Live Preview
-                        <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                     </a>
-                  )}
-                  {project.link?.client && (
-                     <a
-                        href={project.link.client}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition-all duration-300 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white dark:hover:bg-white dark:hover:text-slate-900">
-                        <Github className="h-4 w-4" />
-                        Frontend Source
-                     </a>
-                  )}
-                  {project.link?.server && (
-                     <a
-                        href={project.link.server}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition-all duration-300 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white dark:hover:bg-white dark:hover:text-slate-900">
-                        <Server className="h-4 w-4" />
-                        Backend Source
-                     </a>
-                  )}
-               </div>
-            </motion.div>
+            {/* Showcase Gallery */}
+            <div className="mt-10 lg:mt-12">
+               <ProjectGallery
+                  images={images}
+                  name={project.name}
+                  blur={blur}
+               />
+            </div>
 
-            {/* Media Gallery & Meta Details Grid */}
-            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
-               {/* Left Column: Media Preview */}
-               <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2 }}
-                  className="space-y-4 lg:col-span-8">
-                  {/* Main Display Image */}
-                  <div className="group relative aspect-[16/10] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900">
-                     {activeImage ? (
-                        <AnimatePresence mode="wait">
-                           <motion.div
-                              key={activeImage}
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 0.3 }}
-                              className="relative h-full w-full">
-                              <Image
-                                 src={activeImage}
-                                 alt={project.name}
-                                 fill
-                                 priority
-                                 sizes="(min-width: 1024px) 66vw, 100vw"
-                                 className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                              />
-                           </motion.div>
-                        </AnimatePresence>
-                     ) : (
-                        <div className="flex h-full w-full items-center justify-center text-slate-400">
-                           <ImageOff className="h-12 w-12" />
+            {/* Main Content + Compact Sticky Sidebar */}
+            <div className="mt-14 grid grid-cols-1 items-start gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-12">
+               {/* Editorial Single-Row Capabilities List */}
+               {featureCount > 0 && (
+                  <section className="lg:col-span-8">
+                     <div className="flex items-baseline justify-between gap-4">
+                        <h2 className="kicker">Key capabilities</h2>
+                        <span className="meta tabular-nums">
+                           {String(featureCount).padStart(2, "0")} highlights
+                        </span>
+                     </div>
+
+                     <ol className="mt-5 border-t border-hairline">
+                        {project.features.map((f, i) => (
+                           <li
+                              key={f.title}
+                              className="group grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-hairline py-5 transition-colors">
+                              <span className="meta pt-0.5 text-signal tabular-nums">
+                                 {String(i + 1).padStart(2, "0")}
+                              </span>
+                              <div>
+                                 <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-fg">
+                                    {f.title}
+                                 </h3>
+                                 <p className="mt-1.5 max-w-2xl text-[14.5px] leading-[1.7] text-fg-muted">
+                                    {f.details}
+                                 </p>
+                              </div>
+                           </li>
+                        ))}
+                     </ol>
+                  </section>
+               )}
+
+               {/* Compact, viewport-safe sticky sidebar */}
+               <aside className="lg:col-span-4 lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:max-h-[calc(100vh-var(--header-h)-48px)] lg:overflow-y-auto">
+                  <div className="space-y-4">
+                     {/* Tech Stack Card */}
+                     {techCount > 0 && (
+                        <div className="panel p-5">
+                           <div className="flex items-center justify-between gap-2">
+                              <h2 className="kicker flex items-center gap-2">
+                                 <Layers className="h-3.5 w-3.5 text-fg-subtle" strokeWidth={1.75} />
+                                 Tech stack
+                              </h2>
+                              <span className="meta tabular-nums">{techCount}</span>
+                           </div>
+                           <ul className="mt-4 flex flex-wrap gap-1.5">
+                              {project.technologies.map((t) => (
+                                 <li
+                                    key={t}
+                                    className="rounded-md border border-hairline bg-surface-2 px-2.5 py-1 font-mono text-[11.5px] leading-tight text-fg-muted">
+                                    {t}
+                                 </li>
+                              ))}
+                           </ul>
+                        </div>
+                     )}
+
+                     {/* Compact Live & Source Links Card */}
+                     {(live || normalizedSources.length > 0) && (
+                        <div className="panel overflow-hidden">
+                           {live && (
+                              <div className="p-5">
+                                 <div className="flex items-center justify-between gap-2">
+                                    <p className="kicker">Live preview</p>
+                                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-fg-muted">
+                                       <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
+                                       Online
+                                    </span>
+                                 </div>
+                                 <p className="mt-2.5 truncate font-mono text-[12.5px] text-fg-muted">
+                                    {liveHost}
+                                 </p>
+                                 <a
+                                    href={live}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn-primary group mt-4 w-full justify-center">
+                                    Launch application
+                                    <ArrowUpRight
+                                       className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px"
+                                       strokeWidth={1.75}
+                                    />
+                                 </a>
+                              </div>
+                           )}
+
+                           {normalizedSources.length > 0 && (
+                              <ul className={live ? "border-t border-hairline" : ""}>
+                                 {normalizedSources.map((l) => (
+                                    <li
+                                       key={l.label}
+                                       className="border-b border-hairline last:border-b-0">
+                                       <a
+                                          href={l.href}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="group flex items-center justify-between gap-3 px-5 py-3 text-[13.5px] font-medium text-fg transition-colors hover:bg-surface-2">
+                                          <span className="inline-flex items-center gap-2">
+                                             {l.kind === "server" ? (
+                                                <Server className="h-3.5 w-3.5 text-fg-subtle" strokeWidth={1.75} />
+                                             ) : (
+                                                <Code2 className="h-3.5 w-3.5 text-fg-subtle" strokeWidth={1.75} />
+                                             )}
+                                             {l.label}
+                                          </span>
+                                          <ArrowUpRight
+                                             className="h-3.5 w-3.5 text-fg-subtle transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-fg"
+                                             strokeWidth={1.75}
+                                          />
+                                       </a>
+                                    </li>
+                                 ))}
+                              </ul>
+                           )}
                         </div>
                      )}
                   </div>
-
-                  {/* Image Thumbnail Selector (If Multiple Images) */}
-                  {images.length > 1 && (
-                     <div className="flex items-center gap-3 overflow-x-auto pb-2">
-                        {images.map((imgUrl, idx) => (
-                           <button
-                              key={idx}
-                              onClick={() => setSelectedImageIndex(idx)}
-                              className={`relative h-20 w-32 shrink-0 overflow-hidden rounded-2xl border-2 transition-all ${
-                                 selectedImageIndex === idx
-                                    ? "border-blue-600 ring-4 ring-blue-500/20"
-                                    : "border-slate-200 opacity-60 hover:opacity-100 dark:border-slate-800"
-                              }`}>
-                              <Image
-                                 src={imgUrl}
-                                 alt={`${project.name} preview ${idx + 1}`}
-                                 fill
-                                 className="object-cover object-top"
-                              />
-                           </button>
-                        ))}
-                     </div>
-                  )}
-
-                  {/* Features List */}
-                  {project.features && project.features.length > 0 && (
-                     <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <h2 className="flex items-center gap-2.5 text-xl font-bold text-slate-900 dark:text-white">
-                           <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                           Key Features & Capabilities
-                        </h2>
-                        <ul className="mt-6 space-y-4">
-                           {project.features.map((feature: any, idx: number) => (
-                              <li
-                                 key={idx}
-                                 className="flex items-start gap-3.5 text-slate-700 dark:text-slate-300">
-                                 <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
-                                 <div className="text-sm leading-relaxed sm:text-base">
-                                    <strong className="font-semibold text-slate-900 dark:text-white">
-                                       {feature.title}:
-                                    </strong>{" "}
-                                    {feature.details}
-                                 </div>
-                              </li>
-                           ))}
-                        </ul>
-                     </div>
-                  )}
-               </motion.div>
-
-               {/* Right Column: Metadata & Tech Stack */}
-               <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.3 }}
-                  className="space-y-6 lg:col-span-4">
-                  {/* Tech Stack Card */}
-                  <div className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                     <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                        <Layers className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                        Technologies Used
-                     </h3>
-                     <div className="mt-4 flex flex-wrap gap-2">
-                        {project.technologies?.map((tech: string, idx: number) => (
-                           <span
-                              key={idx}
-                              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-300">
-                              {tech}
-                           </span>
-                        ))}
-                     </div>
-                  </div>
-
-                  {/* Project Specs Card */}
-                  <div className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                     <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
-                        <Code2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                        Project Specifications
-                     </h3>
-
-                     <dl className="mt-4 divide-y divide-slate-100 text-sm dark:divide-slate-800">
-                        <div className="flex items-center justify-between py-3">
-                           <dt className="text-slate-500 dark:text-slate-400">Category</dt>
-                           <dd className="font-semibold capitalize text-slate-900 dark:text-white">
-                              {project.category || "Web App"}
-                           </dd>
-                        </div>
-                        <div className="flex items-center justify-between py-3">
-                           <dt className="text-slate-500 dark:text-slate-400">Type</dt>
-                           <dd className="font-semibold text-slate-900 dark:text-white">
-                              {project.type || "Full Stack"}
-                           </dd>
-                        </div>
-                        <div className="flex items-center justify-between py-3">
-                           <dt className="text-slate-500 dark:text-slate-400">Status</dt>
-                           <dd className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
-                              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                              Completed
-                           </dd>
-                        </div>
-                     </dl>
-                  </div>
-
-                  {/* Live Call to Action Card */}
-                  {project.link?.live && (
-                     <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 p-7 text-white shadow-xl">
-                        <h3 className="text-lg font-bold">Experience Live App</h3>
-                        <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                           Test out the live deployment and see all interactive features in action.
-                        </p>
-                        <a
-                           href={project.link.live}
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           className="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 py-3 text-sm font-semibold text-white transition-all hover:bg-blue-500">
-                           Launch Application <ExternalLink className="h-4 w-4" />
-                        </a>
-                     </div>
-                  )}
-               </motion.div>
+               </aside>
             </div>
          </div>
-      </section>
-   );
-}
-
-function ProjectDetailsSkeleton() {
-   return (
-      <div className="main-container py-28">
-         <Skeleton className="mb-6 h-4 w-32 rounded-full" />
-         <Skeleton className="mb-4 h-12 w-2/3 rounded-2xl" />
-         <Skeleton className="mb-8 h-6 w-1/2 rounded-lg" />
-         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-8">
-               <Skeleton className="aspect-[16/10] w-full rounded-3xl" />
-               <Skeleton className="h-48 w-full rounded-3xl" />
-            </div>
-            <div className="space-y-6 lg:col-span-4">
-               <Skeleton className="h-44 w-full rounded-3xl" />
-               <Skeleton className="h-44 w-full rounded-3xl" />
-            </div>
-         </div>
-      </div>
+      </article>
    );
 }

@@ -4,116 +4,117 @@ import { useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useDispatch } from "react-redux";
+import { useRouter, useSearchParams } from "next/navigation";
+import Logo from "@/components/header/Logo";
 import { loginUser } from "@/redux-store/slice/authSlice";
-import { AppDispatch } from "@/redux-store";
-import { useRouter } from "next/navigation";
+import type { AppDispatch } from "@/redux-store";
 
 const schema = z.object({
-   email: z.string().email({ message: "Invalid email address" }),
-   password: z.string().min(8, { message: "Password must be at least 8 characters long" }),
+   email: z.string().email({ message: "Enter a valid email address." }),
+   password: z.string().min(8, { message: "Password must be at least 8 characters." }),
 });
 
 type LoginFormData = z.infer<typeof schema>;
 
-const Login = () => {
+/** Only allow same-site relative paths, so `next` can't become an open redirect. */
+const safeNext = (value: string | null) =>
+   value && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard/sohag";
+
+export default function Login() {
    const [showPassword, setShowPassword] = useState(false);
-   const [isLoading, setLoading] = useState(false);
+   const [error, setError] = useState<string | null>(null);
    const dispatch = useDispatch<AppDispatch>();
    const router = useRouter();
+   const next = safeNext(useSearchParams().get("next"));
+
    const {
       register,
       handleSubmit,
-      formState: { errors, isValid },
-   } = useForm<LoginFormData>({
-      resolver: zodResolver(schema),
-   });
+      formState: { errors, isSubmitting },
+   } = useForm<LoginFormData>({ resolver: zodResolver(schema) });
 
    const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
-      setLoading(true);
-      const { email, password } = data;
+      setError(null);
       try {
-         await dispatch(loginUser({ email, password })).unwrap();
-         router.push("/dashboard/sohag");
-         setLoading(false);
-      } catch {
-         setLoading(false);
+         await dispatch(loginUser(data)).unwrap();
+         router.replace(next);
+      } catch (e) {
+         setError(typeof e === "string" ? e : "Sign in failed. Check your email and password.");
       }
    };
 
    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-         <Card className="w-full max-w-xl px-8 py-10 shadow-lg">
-            <CardHeader className="space-y-1">
-               <CardTitle className="lg:text-[28px] text-2xl font-normal text-title text-center">
-                  Login
-               </CardTitle>
-               <CardDescription className="text-center">
-                  Enter your email and password to access your account
-               </CardDescription>
-            </CardHeader>
-            <CardContent>
-               <form
-                  onSubmit={handleSubmit(onSubmit)}
-                  className="space-y-4">
-                  <div className="space-y-2">
-                     <Label htmlFor="email">Email</Label>
-                     <div className="relative">
-                        <Mail className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                        <Input
-                           id="email"
-                           placeholder="m@example.com"
-                           className="pl-10"
-                           {...register("email")}
-                        />
-                     </div>
-                     {errors.email && (
-                        <p className="text-sm text-red-500">{errors.email.message}</p>
-                     )}
+      <div className="grid min-h-screen place-items-center bg-canvas px-5">
+         <div className="w-full max-w-sm">
+            <Logo />
+            <h1 className="mt-10 text-[1.75rem] font-semibold tracking-[-0.03em] text-fg">Sign in</h1>
+            <p className="mt-1.5 text-[15px] text-fg-muted">Admin access to projects and the blog.</p>
+
+            <form
+               onSubmit={handleSubmit(onSubmit)}
+               noValidate
+               className="mt-8 space-y-5">
+               <div>
+                  <label
+                     htmlFor="email"
+                     className="mb-2 block text-[13.5px] font-medium text-fg">
+                     Email
+                  </label>
+                  <input
+                     id="email"
+                     type="email"
+                     autoComplete="email"
+                     className="field"
+                     aria-invalid={Boolean(errors.email)}
+                     {...register("email")}
+                  />
+                  {errors.email && <p className="mt-1.5 text-[13px] text-destructive">{errors.email.message}</p>}
+               </div>
+
+               <div>
+                  <label
+                     htmlFor="password"
+                     className="mb-2 block text-[13.5px] font-medium text-fg">
+                     Password
+                  </label>
+                  <div className="relative">
+                     <input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        className="field pr-16"
+                        aria-invalid={Boolean(errors.password)}
+                        {...register("password")}
+                     />
+                     <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="meta absolute right-3 top-1/2 -translate-y-1/2 hover:text-fg">
+                        {showPassword ? "Hide" : "Show"}
+                     </button>
                   </div>
-                  <div className="space-y-2">
-                     <Label htmlFor="password">Password</Label>
-                     <div className="relative">
-                        <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                        <Input
-                           id="password"
-                           type={showPassword ? "text" : "password"}
-                           className="pl-10"
-                           {...register("password")}
-                        />
-                        <button
-                           type="button"
-                           onClick={() => setShowPassword(!showPassword)}
-                           className="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
-                           {showPassword ? (
-                              <EyeOff className="h-5 w-5" />
-                           ) : (
-                              <Eye className="h-5 w-5" />
-                           )}
-                        </button>
-                     </div>
-                     {errors.password && (
-                        <p className="text-sm text-red-500">{errors.password.message}</p>
-                     )}
-                  </div>
-                  <div className="pt-8">
-                     <Button
-                        type="submit"
-                        disabled={isLoading || !isValid}
-                        className="w-full ">
-                        Sign In
-                     </Button>
-                  </div>
-               </form>
-            </CardContent>
-         </Card>
+                  {errors.password && (
+                     <p className="mt-1.5 text-[13px] text-destructive">{errors.password.message}</p>
+                  )}
+               </div>
+
+               {error && (
+                  <p
+                     role="alert"
+                     className="rounded-lg border border-hairline-strong bg-surface px-3 py-2.5 text-[13.5px] text-fg">
+                     {error}
+                  </p>
+               )}
+
+               <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="btn-primary h-11 w-full disabled:opacity-60">
+                  {isSubmitting ? "Signing in…" : "Sign in"}
+               </button>
+            </form>
+         </div>
       </div>
    );
-};
-
-export default Login;
+}

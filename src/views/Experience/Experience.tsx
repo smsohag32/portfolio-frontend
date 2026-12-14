@@ -1,25 +1,17 @@
-"use client";
-
-import React from "react";
-import { Briefcase } from "lucide-react";
 import ExperienceTimeline from "./ExperienceTimeline";
 import SectionHeading from "@/components/ui/section-heading";
 
 export default function Experience() {
    return (
-      <section className="relative overflow-hidden bg-slate-50/50 pb-24 pt-28 dark:bg-slate-950/50">
-         <div className="pointer-events-none absolute left-1/2 top-10 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-blue-500/5 blur-[140px]" />
-
-         <div className="main-container relative">
+      <section className="pb-24 pt-[calc(var(--header-h)+64px)] lg:pb-32">
+         <div className="main-container">
             <SectionHeading
                as="h1"
-               badge="Career Journey"
-               icon={Briefcase}
+               badge="Career"
                title="Professional"
                highlight="Experience"
-               description="3+ years architecting scalable, production-grade web applications — bridging user-centric design and resilient server-side services."
+               description="3+ years delivering production software — from core network infrastructure to enterprise fintech applications, UI/UX architecture, and scalable full-stack systems."
             />
-
             <ExperienceTimeline />
          </div>
       </section>

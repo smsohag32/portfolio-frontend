@@ -1,85 +1,41 @@
-"use client";
-
-import { useState } from "react";
-import { Sandpack } from "@codesandbox/sandpack-react";
-import { TerminalSquare } from "lucide-react";
 import SectionHeading from "@/components/ui/section-heading";
+import SandpackEditor from "./SandpackEditor";
 
-const defaultCode = `// Welcome to the Live JavaScript Playground!
-console.log("🚀 Initializing JavaScript Environment...");
-
+const defaultCode = `// Edit and the console re-runs.
 const engineer = {
-  name: "Mohammad Sohag Sheik",
+  name: "Sohag Sheik",
   role: "Full Stack Engineer",
-  experienceYears: 3,
-  skills: ["React", "Next.js", "TypeScript", "Node.js", "Express.js"],
-  isOpenToOpportunities: true
+  years: 3,
+  stack: ["React", "Next.js", "TypeScript", "Node.js"],
+  openToWork: true,
 };
 
-function getSummary(profile) {
-  return \`\${profile.name} (\${profile.role}) - \${profile.experienceYears}+ Years Exp.\`;
-}
+const summary = ({ name, role, years }) => \`\${name} · \${role} · \${years}+ yrs\`;
 
-console.log(getSummary(engineer));
-console.log("Skills:", engineer.skills.join(" • "));
+console.log(summary(engineer));
+console.log("Stack:", engineer.stack.join(" · "));
 `;
 
-const Playground = () => {
-   const [code] = useState(defaultCode);
-
+export default function Playground() {
    return (
-      <section className="relative min-h-screen overflow-hidden bg-slate-50/50 pb-24 pt-28 dark:bg-slate-950/50">
-         {/* Ambient Glow */}
-         <div className="pointer-events-none absolute left-1/2 top-10 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-blue-500/5 blur-[140px]" />
-
-         <div className="main-container relative">
+      <section className="pb-24 pt-[calc(var(--header-h)+64px)] lg:pb-32">
+         <div className="main-container">
             <SectionHeading
                as="h1"
-               badge="Live Editor"
-               icon={TerminalSquare}
+               badge="Live editor"
                title="JavaScript"
                highlight="Playground"
-               description="Write, run, and test JavaScript snippets directly in your browser with real-time console execution."
+               description="Write and run JavaScript in the browser. Output streams to the console below the editor."
             />
 
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900">
-               {/* Terminal Window Header Bar */}
-               <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-100/70 px-6 py-3 dark:border-slate-800 dark:bg-slate-950/70">
-                  <div className="flex items-center gap-2">
-                     <span className="h-3 w-3 rounded-full bg-rose-500/80" />
-                     <span className="h-3 w-3 rounded-full bg-amber-500/80" />
-                     <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
-                     <span className="ml-3 font-mono text-xs text-slate-500 dark:text-slate-400">
-                        playground.js
-                     </span>
-                  </div>
-                  <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-                     Interactive Sandpack Console
-                  </span>
+            <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
+               <div className="flex h-10 items-center justify-between border-b border-hairline px-4">
+                  <span className="meta">index.js</span>
+                  <span className="meta">sandboxed · runs locally</span>
                </div>
-
-               <Sandpack
-                  template="vanilla"
-                  theme="auto"
-                  files={{
-                     "/index.js": code,
-                  }}
-                  options={{
-                     showLineNumbers: true,
-                     showTabs: true,
-                     editorHeight: 520,
-                     autorun: true,
-                     showConsoleButton: false,
-                     showConsole: true,
-                  }}
-                  customSetup={{
-                     entry: "/index.js",
-                  }}
-               />
+               <SandpackEditor code={defaultCode} />
             </div>
          </div>
       </section>
    );
-};
-
-export default Playground;
+}

@@ -1,17 +1,17 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { API_URL } from "@/lib/site";
+import { getCookie } from "@/utils/cookie";
+
 export const apiSlice = createApi({
    reducerPath: "api",
    baseQuery: fetchBaseQuery({
-      baseUrl: "https://sohagsheik-server.vercel.app/api/v1",
-      // baseUrl: "http://localhost:4100/api/v1",
+      baseUrl: API_URL,
       prepareHeaders: (headers) => {
-         // const token = getCookie("token");
-         // if (token) {
-         //   headers.set("Authorization", `Bearer ${token}`);
-         // }
+         const token = getCookie("token");
+         if (token) headers.set("Authorization", `Bearer ${token}`);
          return headers;
       },
    }),
-   tagTypes: ["project", "users"],
+   tagTypes: ["project", "users", "blog"],
    endpoints: () => ({}),
 });

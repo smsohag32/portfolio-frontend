@@ -1,25 +1,25 @@
-"use client";
-
-import React from "react";
-import { Briefcase } from "lucide-react";
+import Link from "next/link";
 import ExperienceTimeline from "../Experience/ExperienceTimeline";
 import SectionHeading from "@/components/ui/section-heading";
 
-export default function ExperienceSection() {
+export default function ExperienceSection({ index }: { index?: string }) {
    return (
-      <section className="relative overflow-hidden bg-slate-50/50 py-24 dark:bg-slate-950/50">
-         {/* Background accent ambient light */}
-         <div className="pointer-events-none absolute left-1/2 top-1/4 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-blue-500/5 blur-[140px]" />
-
-         <div className="main-container relative">
+      <section className="py-24 lg:py-32">
+         <div className="main-container">
             <SectionHeading
-               badge="Career Journey"
-               icon={Briefcase}
+               index={index}
+               badge="Career"
                title="Professional"
                highlight="Experience"
-               description="3+ years architecting scalable, production-grade web applications — bridging user-centric design and resilient server-side services."
+               description="3+ years architecting and shipping production web applications — specializing in enterprise fintech platforms, scalable frontend systems, and end-to-end product engineering."
+               action={
+                  <Link
+                     href="/experience"
+                     className="link text-sm font-medium">
+                     Full timeline
+                  </Link>
+               }
             />
-
             <ExperienceTimeline />
          </div>
       </section>

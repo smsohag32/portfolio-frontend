@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import Login from "@/views/auth/Login";
-import React from "react";
 
-const page = () => {
-   return <Login />;
-};
-
-export default page;
+export default function AuthenticationPage() {
+   return (
+      <Suspense>
+         <Login />
+      </Suspense>
+   );
+}

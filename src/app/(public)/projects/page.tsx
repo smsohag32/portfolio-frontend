@@ -1,7 +1,6 @@
-import Portfolio from "@/views/Portfolio/Portfolio";
+import { redirect } from "next/navigation";
 
-const page = () => {
-   return <Portfolio />;
-};
-
-export default page;
+// Legacy route: /portfolio is canonical.
+export default function ProjectsPage() {
+   redirect("/portfolio");
+}

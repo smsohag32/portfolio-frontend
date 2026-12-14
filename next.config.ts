@@ -1,32 +1,19 @@
-const nextConfig = {
+import type { NextConfig } from "next";
+import { IMAGE_HOSTS } from "./src/lib/image-hosts";
+
+const nextConfig: NextConfig = {
+   // Lets a production build run alongside `next dev` (e.g. NEXT_DIST_DIR=.next-build).
+   distDir: process.env.NEXT_DIST_DIR || ".next",
    images: {
-      remotePatterns: [
-         {
-            protocol: "https",
-            hostname: "img.freepik.com",
-            pathname: "/**",
-         },
-         {
-            protocol: "https",
-            hostname: "i.ibb.com",
-            pathname: "/**",
-         },
-         {
-            protocol: "https",
-            hostname: "i.ibb.co",
-            pathname: "/**",
-         },
-         {
-            protocol: "https",
-            hostname: "i.ibb.co.com",
-            pathname: "/**",
-         },
-         {
-            protocol: "https",
-            hostname: "res.cloudinary.com",
-            pathname: "/**",
-         },
-      ],
+      formats: ["image/avif", "image/webp"],
+      remotePatterns: IMAGE_HOSTS.map((hostname) => ({
+         protocol: "https" as const,
+         hostname,
+         pathname: "/**",
+      })),
+   },
+   experimental: {
+      optimizePackageImports: ["lucide-react"],
    },
 };
 

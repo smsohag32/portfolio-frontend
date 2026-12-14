@@ -1,54 +1,71 @@
-"use client";
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import React from "react";
 import Link from "next/link";
-import ProjectCard from "./ProjectCard";
-import { useGetProjectsQuery } from "@/redux-store/features/project-api";
-import ProjectCardSkeleton from "@/components/skeleton/ProjectSkeleton";
-import { ArrowRight, FolderKanban } from "lucide-react";
+import ProjectCard, { type ProjectCardData } from "./ProjectCard";
 import SectionHeading from "@/components/ui/section-heading";
+import EmptyState from "@/components/illustrations/EmptyState";
 
-const ProjectSection = () => {
-   const { data: projects, isLoading } = useGetProjectsQuery("");
+export default function ProjectSection({
+   projects,
+   total,
+   index,
+}: {
+   projects: ProjectCardData[];
+   total?: number;
+   index?: string;
+}) {
+   const [featured, ...rest] = projects;
 
    return (
-      <section className="relative overflow-hidden py-24">
-         {/* Soft background accents */}
-         <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-blue-500/5 blur-3xl" />
-         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-violet-500/5 blur-3xl" />
-
-         <div className="main-container relative">
+      <section className="py-24 lg:py-32">
+         <div className="main-container">
             <SectionHeading
-               badge="Portfolio"
-               icon={FolderKanban}
+               index={index}
+               badge="Selected work"
                title="Featured"
                highlight="Projects"
-               description="A selection of recent work — enterprise dashboards, e-commerce platforms, and real-time applications built end to end."
+               description="Enterprise dashboards, e-commerce platforms and developer tools, built end to end."
+               action={
+                  <Link
+                     href="/portfolio"
+                     className="link text-sm font-medium">
+                     All projects ({total ?? projects.length})
+                  </Link>
+               }
             />
 
-            <div className="grid h-full w-full grid-cols-1 items-stretch gap-8 lg:grid-cols-2">
-               {isLoading
-                  ? [1, 2].map((i) => <ProjectCardSkeleton key={i} />)
-                  : projects &&
-                    projects?.projects?.slice(0, 6).map((project: any) => (
-                       <ProjectCard
-                          key={project?._id ?? project?.id}
-                          project={project}
-                       />
-                    ))}
-            </div>
+            {!featured ? (
+               <EmptyState
+                  title="Projects are loading slowly"
+                  description="The project API didn't respond in time. The full list is on the portfolio page."
+                  action={
+                     <Link
+                        href="/portfolio"
+                        className="btn-secondary">
+                        Open portfolio
+                     </Link>
+                  }
+               />
+            ) : (
+               <>
+                  <div data-reveal>
+                     <ProjectCard
+                        project={featured}
+                        variant="feature"
+                     />
+                  </div>
 
-            <div className="mt-14 flex justify-center">
-               <Link
-                  href="/portfolio"
-                  className="group inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-7 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all duration-300 hover:border-slate-900 hover:bg-slate-900 hover:text-white hover:shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-white dark:hover:text-slate-900">
-                  View All Projects
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-               </Link>
-            </div>
+                  <div className="mt-20 grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2">
+                     {rest.slice(0, 4).map((project, i) => (
+                        <div
+                           key={project._id}
+                           data-reveal
+                           style={{ "--i": i % 2 } as React.CSSProperties}>
+                           <ProjectCard project={project} />
+                        </div>
+                     ))}
+                  </div>
+               </>
+            )}
          </div>
       </section>
    );
-};
-
-export default ProjectSection;
+}

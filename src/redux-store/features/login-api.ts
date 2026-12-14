@@ -1,10 +1,11 @@
 import axios from "axios";
+import { API_URL } from "@/lib/site";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const loginApi = async (credentials: any) => {
    try {
       const response = await axios.post(
-         `https://sohagsheik-server.vercel.app/api/v1/signin`,
+         `${API_URL}/signin`,
          credentials
       );
 

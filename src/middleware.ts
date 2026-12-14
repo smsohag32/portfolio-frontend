@@ -1,44 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const getCookie = (req: NextRequest, name: string): string | null => {
-   const cookieHeader = req.headers.get("cookie");
-   if (!cookieHeader) return null;
-
-   const cookies = cookieHeader
-      .split("; ")
-      .map((c) => c.split("="))
-      .reduce((acc, [key, value]) => {
-         acc[key] = decodeURIComponent(value);
-         return acc;
-      }, {} as Record<string, string>);
-
-   return cookies[name] || null;
-};
-
-export async function middleware(req: NextRequest) {
-   const { pathname } = req.nextUrl;
-   const userInfoCookie = getCookie(req, "sohag");
-
-   // Redirect to home if no cookie
-   if (!userInfoCookie) {
-      return NextResponse.redirect(new URL("/", req.url));
-   }
-
+/**
+ * UX gate for private areas. The cookie is readable by the client, so this
+ * is not the security boundary: every write endpoint on the API verifies the
+ * JWT independently.
+ */
+function readUser(req: NextRequest): { role?: string } | null {
+   const raw = req.cookies.get("sohag")?.value;
+   if (!raw || !req.cookies.get("token")?.value) return null;
    try {
-      const userInfo = JSON.parse(userInfoCookie);
-      const isAdminPath = pathname.startsWith("/dashboard/sohag");
-
-      if (isAdminPath && userInfo?.role !== "admin") {
-         return NextResponse.redirect(new URL("/", req.url));
-      }
-
-      return NextResponse.next();
-   } catch (error) {
-      console.error("Error parsing cookie:", error);
-      return NextResponse.redirect(new URL("/", req.url));
+      return JSON.parse(decodeURIComponent(raw));
+   } catch {
+      return null;
    }
 }
 
+export function middleware(req: NextRequest) {
+   const { pathname, search } = req.nextUrl;
+   const user = readUser(req);
+   const isAdmin = user?.role === "admin";
+
+   if (pathname.startsWith("/admin")) {
+      if (isAdmin) return NextResponse.next();
+      const login = new URL("/authentication", req.url);
+      login.searchParams.set("next", `${pathname}${search}`);
+      return NextResponse.redirect(login);
+   }
+
+   // Legacy dashboard behaviour: bounce to home.
+   if (!isAdmin) return NextResponse.redirect(new URL("/", req.url));
+   return NextResponse.next();
+}
+
 export const config = {
-   matcher: ["/dashboard/:path*"],
+   matcher: ["/dashboard/:path*", "/admin/:path*"],
 };
