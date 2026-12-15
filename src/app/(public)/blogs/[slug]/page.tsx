@@ -170,17 +170,17 @@ export default async function BlogPostPage({ params }: Props) {
                   </div>
                </header>
 
-               <BlogCover
-                  cover={post.cover}
-                  title={post.title}
-                  aspect="aspect-[16/9]"
-                  priority
-                  sizes="(min-width: 1152px) 1104px, 100vw"
-                  className="mt-12"
-               />
-
-               <div className="mt-14 lg:grid lg:grid-cols-[minmax(0,48rem)_1fr] lg:gap-16">
+               <div className="mt-10 lg:grid lg:grid-cols-[minmax(0,48rem)_1fr] lg:gap-16">
                   <div>
+                     <BlogCover
+                        cover={post.cover}
+                        title={post.title}
+                        aspect="aspect-[16/9]"
+                        priority
+                        sizes="(min-width: 1024px) 768px, 100vw"
+                        className="mb-10"
+                     />
+
                      <div
                         id="article-body"
                         className="prose-article max-w-3xl"
